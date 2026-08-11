@@ -1,0 +1,70 @@
+# dataset_config.yaml
+# ===================
+# Source-dataset registry for merge_datasets.py.
+#
+# How to add a new source dataset
+# --------------------------------
+# 1. Append an entry under `sources:` below.
+# 2. Set the Roboflow `workspace`, `project` slug, and `version` number.
+# 3. Add a `label_map:` block that maps **every** class name string used by
+#    that source dataset to one of the 9 canonical_classes below.
+# 4. No code changes are required — only this file needs to be updated.
+#
+# Finding Roboflow slugs
+# ----------------------
+# Open the dataset page on Roboflow Universe. The URL pattern is:
+#   https://universe.roboflow.com/<workspace>/<project>
+# The version number appears after clicking "Download Dataset".
+
+canonical_classes:
+  - head_and_shoulders           # index 0
+  - inverse_head_and_shoulders   # index 1
+  - double_top                   # index 2
+  - double_bottom                # index 3
+  - triple_top                   # index 4
+  - triple_bottom                # index 5
+  - ascending_triangle           # index 6
+  - descending_triangle          # index 7
+  - symmetrical_triangle         # index 8
+
+sources:
+
+  # ── Source 1 (stub — replace with real Roboflow project slug) ────────────
+  # Replace REPLACE_WITH_* values with actual workspace/project slugs.
+  - name: "chartpatterns-source-1"
+    roboflow:
+      workspace: "REPLACE_WITH_WORKSPACE_SLUG"
+      project:   "REPLACE_WITH_PROJECT_SLUG"
+      version:   1
+    label_map:
+      # Map every class name string this source uses → one canonical class above.
+      # The keys below are illustrative examples; update to match the source's
+      # actual data.yaml class names exactly (case-sensitive).
+      "head and shoulders":         "head_and_shoulders"
+      "inverse head and shoulders": "inverse_head_and_shoulders"
+      "double top":                 "double_top"
+      "double bottom":              "double_bottom"
+      "triple top":                 "triple_top"
+      "triple bottom":              "triple_bottom"
+      "ascending triangle":         "ascending_triangle"
+      "descending triangle":        "descending_triangle"
+      "symmetrical triangle":       "symmetrical_triangle"
+
+  # ── Source 2 (stub — replace with real Roboflow project slug) ────────────
+  # A second source may use different label naming conventions.
+  - name: "chartpatterns-source-2"
+    roboflow:
+      workspace: "REPLACE_WITH_WORKSPACE_SLUG"
+      project:   "REPLACE_WITH_PROJECT_SLUG"
+      version:   1
+    label_map:
+      # Example: a dataset that uses abbreviated or title-cased labels.
+      "H&S Top":              "head_and_shoulders"
+      "H&S Bottom":           "inverse_head_and_shoulders"
+      "Double Top":           "double_top"
+      "Double Bottom":        "double_bottom"
+      "Triple Top":           "triple_top"
+      "Triple Bottom":        "triple_bottom"
+      "Ascending Triangle":   "ascending_triangle"
+      "Descending Triangle":  "descending_triangle"
+      "Symmetrical Triangle": "symmetrical_triangle"

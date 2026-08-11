@@ -1,0 +1,9 @@
+# Core
+pyyaml>=6.0
+
+# Roboflow dataset download
+# Provides programmatic access to Roboflow Universe public datasets.
+roboflow>=1.1.0
+
+# Progress bars (used by roboflow downloads)
+tqdm>=4.0
