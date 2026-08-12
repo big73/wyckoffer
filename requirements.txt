@@ -7,3 +7,9 @@ roboflow>=1.1.0
 
 # Progress bars (used by roboflow downloads)
 tqdm>=4.0
+
+# Dataset splitting and artifacts
+scikit-learn>=1.0.0
+iterative-stratification>=0.1.9
+opencv-python-headless>=4.5.0
+numpy>=1.20.0
