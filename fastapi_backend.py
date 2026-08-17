@@ -11,14 +11,15 @@ import base64
 from contextlib import asynccontextmanager
 import io
 import os
+from pathlib import Path
 import re
 import subprocess
 import threading
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import cv2
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import numpy as np
 from PIL import Image
@@ -37,37 +38,22 @@ CANONICAL_CLASSES: List[str] = [
     "symmetrical_triangle",
 ]
 
-# Global application state
-_model_instance: Any = None
-_canonical_classes: List[str] = CANONICAL_CLASSES
 
+def load_yolo_model(model_path: Optional[str] = None) -> Any:
+    """Load and return a YOLO model instance."""
+    try:
+        from ultralytics import YOLO
 
-def set_model_and_classes(model: Any, classes: Optional[List[str]] = None) -> None:
-    """Explicitly inject a loaded YOLO model and class list into global state."""
-    global _model_instance, _canonical_classes
-    _model_instance = model
-    if classes is not None:
-        _canonical_classes = classes
-
-
-def get_model(model_path: Optional[str] = None) -> Any:
-    """Retrieve the cached YOLO model or lazily load it from disk."""
-    global _model_instance
-    if _model_instance is None:
-        try:
-            from ultralytics import YOLO
-
-            target_path = model_path or os.getenv(
-                "YOLO_MODEL_PATH",
-                "/content/drive/MyDrive/yolo_chartist/runs/yolo11s_chartist_final/weights/best.pt",
-            )
-            if not os.path.exists(target_path):
-                # Fallback to pretrained base weights if fine-tuned weights are absent
-                target_path = "yolo11s.pt"
-            _model_instance = YOLO(target_path)
-        except Exception as e:
-            print(f"Warning: Could not load default YOLO model: {e}")
-    return _model_instance
+        target_path = model_path or os.getenv(
+            "YOLO_MODEL_PATH",
+            "/content/drive/MyDrive/yolo_chartist/runs/yolo11s_chartist_final/weights/best.pt",
+        )
+        if not os.path.exists(target_path):
+            target_path = "yolo11s.pt"
+        return YOLO(target_path)
+    except Exception as e:
+        print(f"Warning: Could not load default YOLO model: {e}")
+        return None
 
 
 # ── Pydantic Schemas ─────────────────────────────────────────────────────────
@@ -116,8 +102,11 @@ class HealthResponse(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Lifespan context manager to load the model on server startup."""
-    get_model()
+    """Lifespan context manager to load the model into app.state on server startup."""
+    if not hasattr(app.state, "model") or app.state.model is None:
+        app.state.model = load_yolo_model()
+    if not hasattr(app.state, "classes") or app.state.classes is None:
+        app.state.classes = CANONICAL_CLASSES
     yield
 
 
@@ -127,6 +116,10 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+# Initialize default app.state attributes
+app.state.model = None
+app.state.classes = CANONICAL_CLASSES
 
 # Enable permissive CORS for Streamlit frontend integration
 app.add_middleware(
@@ -138,17 +131,36 @@ app.add_middleware(
 )
 
 
+# ── Dependency Injection ─────────────────────────────────────────────────────
+
+
+def get_model_and_classes(request: Request) -> Tuple[Any, List[str]]:
+    """Dependency to retrieve model instance and classes from app.state."""
+    model = getattr(request.app.state, "model", None)
+    classes = getattr(request.app.state, "classes", CANONICAL_CLASSES)
+    return model, classes
+
+
+def set_model_and_classes(model: Any, classes: Optional[List[str]] = None) -> None:
+    """Explicitly inject a loaded YOLO model and class list into app.state."""
+    app.state.model = model
+    if classes is not None:
+        app.state.classes = classes
+
+
 # ── Endpoints ────────────────────────────────────────────────────────────────
 
 
 @app.get("/health", response_model=HealthResponse)
-async def health_check() -> HealthResponse:
+async def health_check(
+    deps: Tuple[Any, List[str]] = Depends(get_model_and_classes)
+) -> HealthResponse:
     """Liveness probe reporting model status and canonical taxonomy."""
-    model = get_model()
+    model, classes = deps
     return HealthResponse(
         status="ok",
         model_loaded=model is not None,
-        classes=_canonical_classes,
+        classes=classes,
     )
 
 
@@ -157,9 +169,10 @@ async def predict_chart_patterns(
     file: UploadFile = File(..., description="Chart image file (JPEG, PNG, WEBP)"),
     conf_threshold: float = Form(0.25, description="Confidence threshold [0.10, 0.90]"),
     iou_threshold: float = Form(0.45, description="IoU NMS threshold [0.10, 0.90]"),
+    deps: Tuple[Any, List[str]] = Depends(get_model_and_classes),
 ) -> PredictResponse:
     """Perform YOLO pattern detection on an uploaded financial chart image."""
-    model = get_model()
+    model, classes = deps
     if model is None:
         raise HTTPException(
             status_code=503,
@@ -206,8 +219,8 @@ async def predict_chart_patterns(
             for i in range(len(xyxy_arr)):
                 class_id = int(cls_arr[i])
                 class_name = (
-                    _canonical_classes[class_id]
-                    if class_id < len(_canonical_classes)
+                    classes[class_id]
+                    if class_id < len(classes)
                     else (model.names.get(class_id, f"class_{class_id}") if hasattr(model, "names") else f"class_{class_id}")
                 )
 
@@ -261,7 +274,7 @@ def start_colab_server(port: int = 8000, model_path: Optional[str] = None) -> th
     import uvicorn
 
     if model_path:
-        get_model(model_path)
+        app.state.model = load_yolo_model(model_path)
 
     config = uvicorn.Config(app=app, host="127.0.0.1", port=port, log_level="warning")
     server = uvicorn.Server(config)
