@@ -342,6 +342,26 @@ test_metrics = best_model.val(data=data_yaml_path, split='test', device=0)
 print(f"Final Test Split Results - mAP@50: {test_metrics.box.map50:.4f}, mAP@50-95: {test_metrics.box.map:.4f}")"""
         )
     )
+
+    cells.append(
+        create_markdown_cell(
+            "## 5. FastAPI Inference Backend & Cloudflare Tunnel Deployment\n"
+            "Launch the asynchronous FastAPI inference backend in a background daemon thread "
+            "and start a zero-credential Cloudflare Tunnel (`cloudflared`) to expose the public endpoint for Streamlit."
+        )
+    )
+    cells.append(
+        create_code_cell(
+            """# Start FastAPI backend and Cloudflare tunnel
+from fastapi_backend import start_colab_server, start_cloudflared_tunnel
+
+best_weights = '/content/drive/MyDrive/yolo_chartist/runs/yolo11s_chartist_final/weights/best.pt'
+server_thread = start_colab_server(port=8000, model_path=best_weights)
+public_tunnel_url = start_cloudflared_tunnel(port=8000)
+
+print(f"\\nCopy this URL to the Streamlit App sidebar:\\n{public_tunnel_url}")"""
+        )
+    )
     nb["cells"] = cells
 
     with open(output_path, "w", encoding="utf-8") as f:

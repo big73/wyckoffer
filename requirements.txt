@@ -2,14 +2,20 @@
 pyyaml>=6.0
 
 # Roboflow dataset download
-# Provides programmatic access to Roboflow Universe public datasets.
 roboflow>=1.1.0
 
-# Progress bars (used by roboflow downloads)
+# Progress bars
 tqdm>=4.0
 
-# Dataset splitting and artifacts
+# Dataset splitting, computer vision, and artifacts
 scikit-learn>=1.0.0
 iterative-stratification>=0.1.9
 opencv-python-headless>=4.5.0
 numpy>=1.20.0
+pillow>=9.0.0
+
+# FastAPI Inference Backend
+fastapi>=0.100.0
+uvicorn>=0.20.0
+python-multipart>=0.0.6
+httpx>=0.24.0
