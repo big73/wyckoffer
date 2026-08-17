@@ -6,28 +6,34 @@ import pytest
 from generate_colab_notebook import (
     generate_benchmark_notebook,
     generate_finetuning_notebook,
+    generate_evaluation_notebook,
     main,
 )
 
 
 def test_notebooks_generation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """Test that main() generates both valid JSON notebooks."""
+    """Test that main() generates all three valid JSON notebooks."""
     monkeypatch.chdir(tmp_path)
     main()
 
     bench_file = tmp_path / "01_yolo_chartist_benchmark.ipynb"
     fine_file = tmp_path / "02_yolo_chartist_finetuning.ipynb"
+    eval_file = tmp_path / "03_yolo_chartist_evaluation.ipynb"
 
     assert bench_file.exists(), "Benchmark notebook was not created"
     assert fine_file.exists(), "Fine-tuning notebook was not created"
+    assert eval_file.exists(), "Evaluation notebook was not created"
 
     bench_data = json.loads(bench_file.read_text(encoding="utf-8"))
     fine_data = json.loads(fine_file.read_text(encoding="utf-8"))
+    eval_data = json.loads(eval_file.read_text(encoding="utf-8"))
 
     assert bench_data.get("nbformat") == 4
     assert fine_data.get("nbformat") == 4
+    assert eval_data.get("nbformat") == 4
     assert len(bench_data["cells"]) > 0
     assert len(fine_data["cells"]) > 0
+    assert len(eval_data["cells"]) > 0
 
 
 def test_benchmark_notebook_spec_compliance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -63,3 +69,18 @@ def test_finetuning_notebook_spec_compliance(tmp_path: Path, monkeypatch: pytest
     assert "patience=15" in content
     assert "fliplr=0.0" in content
     assert "resume=True" in content
+
+
+def test_evaluation_notebook_spec_compliance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Verify evaluation notebook compliance: 10x10 confusion matrix, zero-shot vs fine-tuned comparison, failure modes."""
+    monkeypatch.chdir(tmp_path)
+    generate_evaluation_notebook()
+
+    eval_file = tmp_path / "03_yolo_chartist_evaluation.ipynb"
+    content = eval_file.read_text(encoding="utf-8")
+
+    assert "confusion_matrix" in content or "Confusion Matrix" in content
+    assert "split='test'" in content or 'split="test"' in content
+    assert "Zero-Shot" in content or "zero_shot" in content
+    assert "qualitative" in content.lower() or "figure" in content.lower()
+    assert "failure mode" in content.lower() or "timeframe" in content.lower()
