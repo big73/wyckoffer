@@ -42,7 +42,8 @@ CLASS_COLORS: Dict[str, str] = {
     "symmetrical_triangle": "#9B59B6",
 }
 
-DEFAULT_SAMPLES_FILE = Path("samples/precomputed_detections.json")
+SAMPLES_DIR = Path(__file__).parent / "samples"
+DEFAULT_SAMPLES_FILE = SAMPLES_DIR / "precomputed_detections.json"
 
 
 # ── Helper Functions ─────────────────────────────────────────────────────────
@@ -223,7 +224,7 @@ def main():
         )
 
         sample_data = precomputed_samples[selected_sample_key]
-        sample_img_path = Path("samples") / selected_sample_key
+        sample_img_path = SAMPLES_DIR / selected_sample_key
         if sample_img_path.exists():
             chart_image = Image.open(sample_img_path)
 
