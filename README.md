@@ -91,6 +91,7 @@ code changes are required.
    - `01_yolo_chartist_benchmark.ipynb`: 11-model multi-axis benchmark (v8–v12 Nano/Small + YOLO11m anchor).
    - `02_yolo_chartist_finetuning.ipynb`: AdamW fine-tuning recipe with Google Drive checkpointing & auto-resume.
    - `03_yolo_chartist_evaluation.ipynb`: Zero-shot COCO baseline vs fine-tuned model evaluation.
+   - `04_colab_bridge_quickstart.ipynb`: FastAPI + Cloudflare Tunnel bridge for Streamlit (< 2 min setup).
 4. **Evaluation & Baseline Report**: [`evaluation_report.md`](file:///home/yassine/Projects/alyra/AI/YOLO/yolo-pretrained/evaluation_report.md)
    - 4-axis comparison table, per-class breakdown, 10×10 confusion matrix, qualitative figures, and financial failure modes.
 5. **Inference Backend (Colab / Local)**: [`fastapi_backend.py`](file:///home/yassine/Projects/alyra/AI/YOLO/yolo-pretrained/fastapi_backend.py)
@@ -100,9 +101,43 @@ code changes are required.
 
 ---
 
+## 🚀 Déploiement Streamlit Community Cloud
+
+L'application est conçue pour être déployée sur [Streamlit Community Cloud](https://share.streamlit.io) avec un bridge GPU via Google Colab.
+
+### Étape 1 : Déployer l'app Streamlit
+
+1. Push le repo sur GitHub :
+   ```bash
+   git remote add origin https://github.com/Wyckoffer/Wyckoffer.git
+   git push -u origin master
+   ```
+2. Se connecter à [share.streamlit.io](https://share.streamlit.io) avec ton compte GitHub
+3. "New app" → Repo: `Wyckoffer/Wyckoffer` → Branch: `master` → Main file: `app.py`
+4. Dans "Advanced settings", spécifier `requirements-streamlit.txt` comme fichier de dépendances
+
+### Étape 2 : Activer le Bridge Colab (GPU inference)
+
+1. Ouvrir [`04_colab_bridge_quickstart.ipynb`](https://colab.research.google.com/github/Wyckoffer/Wyckoffer/blob/master/04_colab_bridge_quickstart.ipynb) sur Google Colab
+2. Exécuter toutes les cellules (Runtime → Run all)
+3. Copier l'URL `https://xxx.trycloudflare.com` affichée
+4. Coller cette URL dans le champ "Colab Backend API URL" de la sidebar Streamlit
+
+### Préparer le dataset directement sur Colab
+
+Les notebooks incluent la préparation complète du dataset sur Colab :
+- Téléchargement depuis Roboflow Universe via l'API
+- Fusion et remapping vers les 9 classes canoniques (`merge_datasets.py`)
+- Stratification 70/20/10 avec letterboxing 640×640 (`split_datasets.py`)
+- Sauvegarde automatique sur Google Drive
+
+> **Prérequis :** une clé API Roboflow gratuite (configurable via Colab Secrets).
+
+---
+
 ## Running the Streamlit App
 
-### Option A: Via l'environnement virtuel activé (recommandé)
+### Option A : Via l'environnement virtuel activé (recommandé)
 
 ```bash
 # 1. Activer l'environnement virtuel
@@ -112,14 +147,14 @@ source .venv/bin/activate
 streamlit run app.py
 ```
 
-### Option B: Commande directe avec le chemin `.venv`
+### Option B : Commande directe avec le chemin `.venv`
 
 ```bash
 # Lancer directement avec l'exécutable du venv
 .venv/bin/streamlit run app.py
 ```
 
-### Option C: Lancer avec le backend FastAPI local
+### Option C : Lancer avec le backend FastAPI local
 
 ```bash
 # Terminal 1 - Démarrer l'API :
@@ -145,9 +180,12 @@ All 53 unit and integration tests validate the data pipeline, notebook generator
 
 ```text
 .
+├── .streamlit/
+│   └── config.toml                    # Streamlit theme & server configuration
 ├── 01_yolo_chartist_benchmark.ipynb   # Colab benchmark blueprint (11 models)
 ├── 02_yolo_chartist_finetuning.ipynb  # Colab fine-tuning recipe with checkpoints
 ├── 03_yolo_chartist_evaluation.ipynb  # Colab evaluation & metrics blueprint
+├── 04_colab_bridge_quickstart.ipynb   # Colab ↔ Streamlit bridge (< 2 min setup)
 ├── app.py                             # Streamlit interactive demo app
 ├── dataset_config.yaml                # Source-dataset registry (Roboflow)
 ├── evaluation_report.md               # Baseline & evaluation analysis report
@@ -155,7 +193,9 @@ All 53 unit and integration tests validate the data pipeline, notebook generator
 ├── generate_colab_notebook.py         # Notebook generator script
 ├── generate_samples.py                # Pre-computed sample generator for offline demo
 ├── merge_datasets.py                  # Dataset acquisition & class remapping
-├── requirements.txt                   # Project dependencies
+├── packages.txt                       # System dependencies for Streamlit Cloud
+├── requirements.txt                   # Full project dependencies (local dev)
+├── requirements-streamlit.txt         # Lightweight deps for Streamlit Cloud
 ├── samples/                           # Pre-computed samples for Offline Demo Mode
 ├── specs-project.md                   # Full technical specification
 ├── split_datasets.py                  # 70/20/10 stratification & letterboxing
@@ -166,3 +206,4 @@ All 53 unit and integration tests validate the data pipeline, notebook generator
     ├── test_split_datasets.py
     └── test_streamlit_app.py
 ```
+

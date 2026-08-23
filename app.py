@@ -145,11 +145,35 @@ def main():
     # ── Sidebar Controls ─────────────────────────────────────────────────────
     st.sidebar.header("⚙️ Configuration & Model Settings")
 
+    # Read default API URL from st.secrets (Streamlit Cloud) or env var (local)
+    _default_api_url = ""
+    try:
+        _default_api_url = st.secrets.get("FASTAPI_API_URL", "")
+    except FileNotFoundError:
+        pass
+    if not _default_api_url:
+        _default_api_url = os.getenv("FASTAPI_API_URL", "")
+
     api_url = st.sidebar.text_input(
         "Colab Backend API URL",
-        value=os.getenv("FASTAPI_API_URL", "http://127.0.0.1:8000"),
+        value=_default_api_url,
+        placeholder="https://xxx.trycloudflare.com",
         help="Enter the public HTTPS Cloudflare Tunnel URL (e.g. https://*.trycloudflare.com) from your running Colab session.",
     )
+
+    # ── Colab Bridge Quick Guide ─────────────────────────────────────────
+    with st.sidebar.expander("🔗 Comment activer le Bridge Colab ?"):
+        st.markdown(
+            "1. Ouvrir le notebook **04_colab_bridge_quickstart.ipynb** "
+            "sur [Google Colab](https://colab.research.google.com)\n"
+            "2. Exécuter toutes les cellules (Runtime → Run all)\n"
+            "3. Copier l'URL `https://xxx.trycloudflare.com` affichée\n"
+            "4. Coller cette URL dans le champ ci-dessus\n\n"
+            "📘 [Ouvrir le notebook bridge sur Colab]"
+            "(https://colab.research.google.com/github/Wyckoffer/Wyckoffer/blob/master/04_colab_bridge_quickstart.ipynb)"
+        )
+
+    st.sidebar.markdown("---")
 
     conf_threshold = st.sidebar.slider(
         "Confidence Threshold",

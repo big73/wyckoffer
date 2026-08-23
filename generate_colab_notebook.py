@@ -63,8 +63,14 @@ def get_base_notebook(name: str) -> Dict[str, Any]:
     }
 
 
-def get_setup_cells() -> List[Dict[str, Any]]:
-    """Generate boilerplate setup cells for Drive mounting, package installation, and dataset extraction."""
+def get_setup_cells(include_dataset_prep: bool = True) -> List[Dict[str, Any]]:
+    """Generate boilerplate setup cells for Drive mounting, package installation, and dataset preparation.
+
+    Args:
+        include_dataset_prep: If True, include cells that download, merge, and split
+            the dataset directly on Colab via the Roboflow API. If False, expect
+            a pre-built dataset zip on Google Drive (legacy behavior).
+    """
     cells: List[Dict[str, Any]] = []
     cells.append(
         create_markdown_cell(
@@ -86,23 +92,94 @@ os.makedirs(drive_path, exist_ok=True)
 print(f"Persistent working directory: {{drive_path}}")"""
         )
     )
-    cells.append(create_code_cell("%pip install -U ultralytics pandas pyyaml matplotlib seaborn scikit-learn"))
+    cells.append(create_code_cell("%pip install -U ultralytics pandas pyyaml matplotlib seaborn scikit-learn roboflow iterative-stratification tqdm opencv-python-headless"))
 
     cells.append(
         create_markdown_cell(
-            "## 2. Dataset Preparation\n"
-            "Extract the 70/20/10 multilabel stratified dataset from Google Drive to local Colab storage."
+            "## 2. Dataset Preparation (directly on Colab)\n"
+            "Clone the project repository, download datasets from Roboflow Universe, "
+            "remap labels to the 9 canonical classes, and create the 70/20/10 stratified splits — "
+            "all executed within the Colab runtime.\n\n"
+            "> **Note:** You need a free [Roboflow](https://roboflow.com) API key. "
+            "Set it in the cell below or via Colab Secrets."
         )
     )
+
+    if include_dataset_prep:
+        cells.append(
+            create_code_cell(
+                """import os
+from google.colab import userdata
+
+# Set your Roboflow API key (Colab Secrets or manual entry)
+try:
+    ROBOFLOW_API_KEY = userdata.get('ROBOFLOW_API_KEY')
+    print("Roboflow API key loaded from Colab Secrets.")
+except (userdata.SecretNotFoundError, userdata.NotebookAccessError):
+    ROBOFLOW_API_KEY = ""  # ← Paste your key here if not using Colab Secrets
+
+if not ROBOFLOW_API_KEY:
+    raise ValueError(
+        "Please set your Roboflow API key:\\n"
+        "  Option A: Colab Secrets → Key: ROBOFLOW_API_KEY\\n"
+        "  Option B: Paste it directly in this cell"
+    )
+
+os.environ['ROBOFLOW_API_KEY'] = ROBOFLOW_API_KEY
+print("Roboflow API key configured ✓")"""
+            )
+        )
+        cells.append(
+            create_code_cell(
+                """# Clone the project repository to access merge/split scripts and config
+!git clone https://github.com/Wyckoffer/Wyckoffer.git /content/wyckoffer 2>/dev/null || echo "Repo already cloned."
+%cd /content/wyckoffer"""
+            )
+        )
+        cells.append(
+            create_code_cell(
+                f"""# Step 1: Download and merge datasets from Roboflow Universe
+!python merge_datasets.py \\
+    --config dataset_config.yaml \\
+    --output /content/datasets/merged \\
+    --download-dir /content/datasets/downloads \\
+    --api-key $ROBOFLOW_API_KEY
+
+print("\\n✅ Dataset merge complete. Checking output...")
+!ls -la /content/datasets/merged/"""
+            )
+        )
+        cells.append(
+            create_code_cell(
+                f"""# Step 2: Create 70/20/10 multilabel stratified splits with 640×640 letterboxing
+!python split_datasets.py \\
+    --input /content/datasets/merged \\
+    --output /content/datasets/split
+
+print("\\n✅ Dataset split complete. Checking output...")
+!ls -la /content/datasets/split/
+!cat /content/datasets/split/data.yaml"""
+            )
+        )
+        cells.append(
+            create_code_cell(
+                f"""# Step 3: Backup the prepared dataset to Google Drive for future use
+import shutil
+drive_dataset_path = '{DEFAULT_DRIVE_PATH}/dataset_split'
+if not os.path.exists(drive_dataset_path):
+    shutil.copytree('/content/datasets/split', drive_dataset_path)
+    print(f"Dataset backed up to Drive: {{drive_dataset_path}}")
+else:
+    print(f"Dataset backup already exists on Drive: {{drive_dataset_path}}")"""
+            )
+        )
+
     cells.append(
         create_code_cell(
-            f"""# Extract dataset if zipped on Drive
-# !unzip -q /content/drive/MyDrive/yolo_chartist/dataset.zip -d /content/datasets/
-
+            f"""# Verify dataset configuration
 import yaml
 from pathlib import Path
 
-# Path to the dataset config file
 data_yaml_path = '{DEFAULT_DATASET_YAML}'
 
 if Path(data_yaml_path).exists():
@@ -110,7 +187,7 @@ if Path(data_yaml_path).exists():
         data_cfg = yaml.safe_load(f)
     print(f"Dataset classes ({{len(data_cfg.get('names', []))}} classes):\\n{{data_cfg.get('names')}}")
 else:
-    print(f"Warning: {{data_yaml_path}} not found. Ensure dataset extraction is complete.")"""
+    print(f"Warning: {{data_yaml_path}} not found. Ensure dataset preparation is complete.")"""
         )
     )
     return cells
@@ -536,16 +613,183 @@ print(f"Sample prediction images saved to: /content/drive/MyDrive/yolo_chartist/
         json.dump(nb, f, indent=2)
 
 
+def generate_bridge_notebook(output_path: str = "04_colab_bridge_quickstart.ipynb") -> None:
+    """Generate the Colab ↔ Streamlit bridge quickstart notebook (04_colab_bridge_quickstart.ipynb).
+
+    This lightweight notebook loads a trained model from Google Drive and
+    exposes it via FastAPI + Cloudflare Tunnel in under 2 minutes, enabling
+    the Streamlit frontend to send inference requests to the Colab GPU.
+    """
+    nb = get_base_notebook("04_colab_bridge_quickstart.ipynb")
+    cells: List[Dict[str, Any]] = []
+
+    cells.append(
+        create_markdown_cell(
+            "# YOLO Chartist — Colab ↔ Streamlit Bridge Quickstart\n\n"
+            "This notebook starts the **FastAPI inference backend** on a Colab GPU "
+            "and opens a **Cloudflare Tunnel** to expose a public HTTPS endpoint.\n\n"
+            "**Usage:** Run all cells, then copy the tunnel URL into the Streamlit app sidebar.\n\n"
+            "> ⏱️ Total setup time: **< 2 minutes**"
+        )
+    )
+
+    # Cell 1: Mount Drive + install deps
+    cells.append(
+        create_markdown_cell(
+            "## 1. Setup\n"
+            "Mount Google Drive (to access the trained `best.pt` weights) and install required packages."
+        )
+    )
+    cells.append(
+        create_code_cell(
+            f"""from google.colab import drive
+import os
+
+drive.mount('/content/drive')
+
+drive_path = '{DEFAULT_DRIVE_PATH}'
+print(f"Model checkpoint directory: {{drive_path}}")"""
+        )
+    )
+    cells.append(
+        create_code_cell(
+            "%pip install -q ultralytics fastapi uvicorn python-multipart opencv-python-headless"
+        )
+    )
+
+    # Cell 2: Clone repo + load model
+    cells.append(
+        create_markdown_cell(
+            "## 2. Load Trained Model\n"
+            "Clone the project repository and load the fine-tuned YOLO weights from Google Drive."
+        )
+    )
+    cells.append(
+        create_code_cell(
+            f"""# Clone the project repo to access fastapi_backend.py
+!git clone https://github.com/Wyckoffer/Wyckoffer.git /content/wyckoffer 2>/dev/null || echo "Repo already cloned."
+%cd /content/wyckoffer
+
+from ultralytics import YOLO
+
+# Path to the fine-tuned model weights on Google Drive
+best_weights = '{DEFAULT_DRIVE_PATH}/runs/yolo11s_chartist_final/weights/best.pt'
+
+if os.path.exists(best_weights):
+    model = YOLO(best_weights)
+    print(f"✅ Fine-tuned model loaded: {{best_weights}}")
+else:
+    # Fallback to pretrained COCO weights for testing the bridge
+    model = YOLO('yolo11s.pt')
+    print("⚠️ Fine-tuned weights not found. Using pretrained COCO weights (yolo11s.pt) for bridge testing.")
+
+print(f"Model classes: {{model.names}}")"""
+        )
+    )
+
+    # Cell 3: Start FastAPI server
+    cells.append(
+        create_markdown_cell(
+            "## 3. Start FastAPI Inference Server\n"
+            "Launch the asynchronous FastAPI backend in a background daemon thread."
+        )
+    )
+    cells.append(
+        create_code_cell(
+            """from fastapi_backend import start_colab_server, set_model_and_classes
+
+# Inject the loaded model into the FastAPI app
+set_model_and_classes(model)
+
+# Start server on port 8000 in a background thread
+server_thread = start_colab_server(port=8000)
+
+import time
+time.sleep(2)  # Wait for server to initialize
+
+# Quick health check
+import requests
+try:
+    r = requests.get('http://127.0.0.1:8000/health', timeout=5)
+    print(f"Health check: {r.json()}")
+except Exception as e:
+    print(f"Server still starting... ({e})")"""
+        )
+    )
+
+    # Cell 4: Start Cloudflare Tunnel
+    cells.append(
+        create_markdown_cell(
+            "## 4. Open Cloudflare Tunnel\n"
+            "Download `cloudflared` and establish a free public HTTPS tunnel to the FastAPI server.\n\n"
+            "**Copy the URL printed below** (format: `https://xxx.trycloudflare.com`)."
+        )
+    )
+    cells.append(
+        create_code_cell(
+            """from fastapi_backend import start_cloudflared_tunnel
+
+public_url = start_cloudflared_tunnel(port=8000)
+
+if public_url:
+    from IPython.display import display, HTML
+    display(HTML(
+        f'<div style="background: #1a1a2e; padding: 20px; border-radius: 10px; margin: 10px 0;">'
+        f'<h3 style="color: #00d4ff; margin: 0 0 10px 0;">🔗 Bridge Active!</h3>'
+        f'<p style="color: #e0e0e0; margin: 5px 0;">Copy this URL into the Streamlit app sidebar:</p>'
+        f'<code style="background: #16213e; color: #00ff88; padding: 8px 16px; border-radius: 5px; font-size: 1.2em;">{public_url}</code>'
+        f'<p style="color: #888; margin: 10px 0 0 0; font-size: 0.9em;">API docs: <a href="{public_url}/docs" style="color: #00d4ff;">{public_url}/docs</a></p>'
+        f'</div>'
+    ))"""
+        )
+    )
+
+    # Cell 5: Keep alive
+    cells.append(
+        create_markdown_cell(
+            "## 5. Keep Alive\n"
+            "Run this cell to keep the Colab session active while the bridge is in use.\n"
+            "Press **Stop** (⬛) when you are done."
+        )
+    )
+    cells.append(
+        create_code_cell(
+            """import time
+print("🟢 Bridge is running. Keep this cell executing to maintain the connection.")
+print("   Press the Stop button (⬛) when you are done.\\n")
+
+try:
+    while True:
+        time.sleep(60)
+        try:
+            r = requests.get('http://127.0.0.1:8000/health', timeout=5)
+            status = "✅ healthy" if r.status_code == 200 else f"⚠️ status {r.status_code}"
+        except Exception:
+            status = "❌ unreachable"
+        print(f"[{time.strftime('%H:%M:%S')}] Server {status}")
+except KeyboardInterrupt:
+    print("\\n🔴 Bridge stopped by user.")"""
+        )
+    )
+
+    nb["cells"] = cells
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(nb, f, indent=2)
+
+
 def main() -> None:
     """Entry point to generate all Colab notebook blueprints."""
     generate_benchmark_notebook()
     generate_finetuning_notebook()
     generate_evaluation_notebook()
+    generate_bridge_notebook()
     print(
         "Notebooks generated successfully:\n"
         "- '01_yolo_chartist_benchmark.ipynb'\n"
         "- '02_yolo_chartist_finetuning.ipynb'\n"
-        "- '03_yolo_chartist_evaluation.ipynb'"
+        "- '03_yolo_chartist_evaluation.ipynb'\n"
+        "- '04_colab_bridge_quickstart.ipynb'"
     )
 
 
