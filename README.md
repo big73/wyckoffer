@@ -102,12 +102,31 @@ code changes are required.
 
 ## Running the Streamlit App
 
-```bash
-# Offline demo mode (no GPU backend required)
-streamlit run app.py
+### Option A: Via l'environnement virtuel activé (recommandé)
 
-# Or launch the FastAPI backend first:
-python fastapi_backend.py --weights yolo11s.pt --port 8000
+```bash
+# 1. Activer l'environnement virtuel
+source .venv/bin/activate
+
+# 2. Lancer l'application Streamlit
+streamlit run app.py
+```
+
+### Option B: Commande directe avec le chemin `.venv`
+
+```bash
+# Lancer directement avec l'exécutable du venv
+.venv/bin/streamlit run app.py
+```
+
+### Option C: Lancer avec le backend FastAPI local
+
+```bash
+# Terminal 1 - Démarrer l'API :
+.venv/bin/python fastapi_backend.py --weights yolo11s.pt --port 8000
+
+# Terminal 2 - Lancer Streamlit :
+.venv/bin/streamlit run app.py
 ```
 
 ---
