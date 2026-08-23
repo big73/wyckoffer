@@ -35,7 +35,7 @@ Run `python merge_datasets.py --help` for the full option reference.
 ## Canonical class taxonomy (9 classes)
 
 | Index | Class name |
-|------:|------------|
+| :------: | :-----------: |
 | 0 | `head_and_shoulders` |
 | 1 | `inverse_head_and_shoulders` |
 | 2 | `double_top` |
@@ -81,26 +81,69 @@ code changes are required.
 
 ---
 
+## Pipeline & Architecture
+
+1. **Dataset Acquisition & Remapping**: [`merge_datasets.py`](file:///home/yassine/Projects/alyra/AI/YOLO/yolo-pretrained/merge_datasets.py)
+   - Downloads Roboflow Universe public datasets and remaps labels to the 9 canonical classes.
+2. **Multilabel Stratification & Letterboxing**: [`split_datasets.py`](file:///home/yassine/Projects/alyra/AI/YOLO/yolo-pretrained/split_datasets.py)
+   - 70/20/10 train/val/test stratified splitting, 640×640 letterboxing, coordinate validation, and sample grid generation.
+3. **Colab Notebook Blueprints**: [`generate_colab_notebook.py`](file:///home/yassine/Projects/alyra/AI/YOLO/yolo-pretrained/generate_colab_notebook.py)
+   - `01_yolo_chartist_benchmark.ipynb`: 11-model multi-axis benchmark (v8–v12 Nano/Small + YOLO11m anchor).
+   - `02_yolo_chartist_finetuning.ipynb`: AdamW fine-tuning recipe with Google Drive checkpointing & auto-resume.
+   - `03_yolo_chartist_evaluation.ipynb`: Zero-shot COCO baseline vs fine-tuned model evaluation.
+4. **Evaluation & Baseline Report**: [`evaluation_report.md`](file:///home/yassine/Projects/alyra/AI/YOLO/yolo-pretrained/evaluation_report.md)
+   - 4-axis comparison table, per-class breakdown, 10×10 confusion matrix, qualitative figures, and financial failure modes.
+5. **Inference Backend (Colab / Local)**: [`fastapi_backend.py`](file:///home/yassine/Projects/alyra/AI/YOLO/yolo-pretrained/fastapi_backend.py)
+   - FastAPI `POST /predict` and `GET /health` with optional `cloudflared` tunnel for public HTTPS endpoint.
+6. **Interactive Demo Application**: [`app.py`](file:///home/yassine/Projects/alyra/AI/YOLO/yolo-pretrained/app.py)
+   - Streamlit application with side-by-side 2-column view, real-time confidence/IoU sliders, and fallback **Offline Demo Mode**.
+
+---
+
+## Running the Streamlit App
+
+```bash
+# Offline demo mode (no GPU backend required)
+streamlit run app.py
+
+# Or launch the FastAPI backend first:
+python fastapi_backend.py --weights yolo11s.pt --port 8000
+```
+
+---
+
 ## Running tests
 
 ```bash
-python3 -m pytest tests/ -v
+python -m pytest tests/ -v
 ```
 
-The test suite (Seam 1 — Preprocessing & Data Pipeline) covers class
-remapping, coordinate validation, idempotency, and drop reporting. No
-Roboflow API key or network access is required.
+All 53 unit and integration tests validate the data pipeline, notebook generators, FastAPI backend endpoints, and Streamlit application helpers.
 
 ---
 
 ## Project structure
 
-```
+```text
 .
-├── merge_datasets.py       # Ticket 01: dataset acquisition & class remapping
-├── dataset_config.yaml     # Source-dataset registry (single config to edit)
-├── requirements.txt        # Python dependencies
-├── specs-project.md        # Full technical specification
-└── tests/
-    └── test_merge_datasets.py  # Seam 1 test suite (pytest)
+├── 01_yolo_chartist_benchmark.ipynb   # Colab benchmark blueprint (11 models)
+├── 02_yolo_chartist_finetuning.ipynb  # Colab fine-tuning recipe with checkpoints
+├── 03_yolo_chartist_evaluation.ipynb  # Colab evaluation & metrics blueprint
+├── app.py                             # Streamlit interactive demo app
+├── dataset_config.yaml                # Source-dataset registry (Roboflow)
+├── evaluation_report.md               # Baseline & evaluation analysis report
+├── fastapi_backend.py                 # FastAPI inference server & Cloudflare tunnel
+├── generate_colab_notebook.py         # Notebook generator script
+├── generate_samples.py                # Pre-computed sample generator for offline demo
+├── merge_datasets.py                  # Dataset acquisition & class remapping
+├── requirements.txt                   # Project dependencies
+├── samples/                           # Pre-computed samples for Offline Demo Mode
+├── specs-project.md                   # Full technical specification
+├── split_datasets.py                  # 70/20/10 stratification & letterboxing
+└── tests/                             # Pytest test suite (53 tests)
+    ├── test_colab_notebooks.py
+    ├── test_fastapi_backend.py
+    ├── test_merge_datasets.py
+    ├── test_split_datasets.py
+    └── test_streamlit_app.py
 ```
