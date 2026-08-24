@@ -9,15 +9,15 @@ computer vision and financial machine learning.
 ## Quick start (local or Colab)
 
 ```bash
-# 1. Install dependencies (full dev dependencies)
-pip install -r requirements-dev.txt
+# 1. Install dependencies with UV
+uv sync
 
 # 2. Set your Roboflow API key
 export ROBOFLOW_API_KEY="your_api_key_here"
 # — or pass it inline with --api-key
 
 # 3. Run the dataset acquisition & remapping step
-python merge_datasets.py \
+uv run python merge_datasets.py \
     --config dataset_config.yaml \
     --output ./data/merged \
     --download-dir ./data/downloads
@@ -132,40 +132,29 @@ Les notebooks incluent la préparation complète du dataset sur Colab :
 ---
 
 ## Running the Streamlit App
-
-### Option A : Via l'environnement virtuel activé (recommandé)
-
+ 
+### Option A : Lancer directement avec uv (recommandé)
+ 
 ```bash
-# 1. Activer l'environnement virtuel
-source .venv/bin/activate
-
-# 2. Lancer l'application Streamlit
-streamlit run app.py
+uv run streamlit run app.py
 ```
-
-### Option B : Commande directe avec le chemin `.venv`
-
-```bash
-# Lancer directement avec l'exécutable du venv
-.venv/bin/streamlit run app.py
-```
-
-### Option C : Lancer avec le backend FastAPI local
-
+ 
+### Option B : Lancer avec le backend FastAPI local
+ 
 ```bash
 # Terminal 1 - Démarrer l'API :
-.venv/bin/python fastapi_backend.py --weights yolo11s.pt --port 8000
-
+uv run python fastapi_backend.py --weights yolo11s.pt --port 8000
+ 
 # Terminal 2 - Lancer Streamlit :
-.venv/bin/streamlit run app.py
+uv run streamlit run app.py
 ```
-
+ 
 ---
-
+ 
 ## Running tests
-
+ 
 ```bash
-python -m pytest tests/ -v
+uv run pytest tests/ -v
 ```
 
 All 53 unit and integration tests validate the data pipeline, notebook generators, FastAPI backend endpoints, and Streamlit application helpers.

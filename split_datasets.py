@@ -22,7 +22,7 @@ try:
     from iterstrat.ml_stratifiers import MultilabelStratifiedShuffleSplit
 except ImportError:
     import sys
-    sys.exit("Please install iterative-stratification (pip install iterative-stratification scikit-learn)")
+    sys.exit("Please install iterative-stratification (uv add iterative-stratification scikit-learn or uv sync)")
 
 logger = logging.getLogger(__name__)
 

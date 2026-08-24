@@ -18,7 +18,7 @@ used.
 
 Install dependencies first
 --------------------------
-    pip install -r requirements.txt
+    uv sync
 
 Adding a new source dataset
 ---------------------------
@@ -316,7 +316,7 @@ def _download_source(source: dict, download_dir: Path, api_key: str) -> Path:
     except ImportError:
         sys.exit(
             "The 'roboflow' package is not installed.\n"
-            "Run:  pip install -r requirements.txt"
+            "Run:  uv sync  (or: uv add roboflow)"
         )
 
     rf_cfg = source["roboflow"]
