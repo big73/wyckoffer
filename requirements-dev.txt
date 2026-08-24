@@ -1,0 +1,26 @@
+# Core
+pyyaml>=6.0
+
+# Roboflow dataset download
+roboflow>=1.1.0
+
+# Progress bars
+tqdm>=4.0
+
+# Dataset splitting, computer vision, and artifacts
+scikit-learn>=1.0.0
+iterative-stratification>=0.1.9
+opencv-python-headless>=4.5.0
+numpy>=1.20.0
+pillow>=9.0.0
+matplotlib>=3.5.0
+seaborn>=0.12.0
+
+# FastAPI Inference Backend
+fastapi>=0.100.0
+uvicorn>=0.20.0
+python-multipart>=0.0.6
+httpx>=0.24.0
+
+# Streamlit Frontend
+streamlit>=1.25.0

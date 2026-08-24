@@ -9,8 +9,8 @@ computer vision and financial machine learning.
 ## Quick start (local or Colab)
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
+# 1. Install dependencies (full dev dependencies)
+pip install -r requirements-dev.txt
 
 # 2. Set your Roboflow API key
 export ROBOFLOW_API_KEY="your_api_key_here"
@@ -110,7 +110,7 @@ L'application est conçue pour être déployée sur [Streamlit Community Cloud](
 1. ✅ Push le repo sur GitHub (`big73/wyckoffer`) — **déjà fait !**
 2. Se connecter à [share.streamlit.io](https://share.streamlit.io) avec ton compte GitHub
 3. "New app" → Repo: `big73/wyckoffer` → Branch: `main` → Main file: `app.py`
-4. Dans "Advanced settings", spécifier `requirements-streamlit.txt` comme fichier de dépendances
+4. Cliquer "Deploy!" — Streamlit installe automatiquement les dépendances depuis `requirements.txt`
 
 ### Étape 2 : Activer le Bridge Colab (GPU inference)
 
@@ -190,8 +190,8 @@ All 53 unit and integration tests validate the data pipeline, notebook generator
 ├── generate_samples.py                # Pre-computed sample generator for offline demo
 ├── merge_datasets.py                  # Dataset acquisition & class remapping
 ├── packages.txt                       # System dependencies for Streamlit Cloud
-├── requirements.txt                   # Full project dependencies (local dev)
-├── requirements-streamlit.txt         # Lightweight deps for Streamlit Cloud
+├── requirements.txt                   # Lightweight deps for Streamlit Cloud
+├── requirements-dev.txt               # Full project dependencies (local dev)
 ├── samples/                           # Pre-computed samples for Offline Demo Mode
 ├── specs-project.md                   # Full technical specification
 ├── split_datasets.py                  # 70/20/10 stratification & letterboxing
