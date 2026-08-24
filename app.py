@@ -170,7 +170,7 @@ def main():
             "3. Copier l'URL `https://xxx.trycloudflare.com` affichée\n"
             "4. Coller cette URL dans le champ ci-dessus\n\n"
             "📘 [Ouvrir le notebook bridge sur Colab]"
-            "(https://colab.research.google.com/github/Wyckoffer/Wyckoffer/blob/master/04_colab_bridge_quickstart.ipynb)"
+            "(https://colab.research.google.com/github/big73/wyckoffer/blob/main/04_colab_bridge_quickstart.ipynb)"
         )
 
     st.sidebar.markdown("---")

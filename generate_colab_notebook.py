@@ -132,7 +132,7 @@ print("Roboflow API key configured ✓")"""
         cells.append(
             create_code_cell(
                 """# Clone the project repository to access merge/split scripts and config
-!git clone https://github.com/Wyckoffer/Wyckoffer.git /content/wyckoffer 2>/dev/null || echo "Repo already cloned."
+!git clone https://github.com/big73/wyckoffer.git /content/wyckoffer 2>/dev/null || echo "Repo already cloned."
 %cd /content/wyckoffer"""
             )
         )
@@ -667,7 +667,7 @@ print(f"Model checkpoint directory: {{drive_path}}")"""
     cells.append(
         create_code_cell(
             f"""# Clone the project repo to access fastapi_backend.py
-!git clone https://github.com/Wyckoffer/Wyckoffer.git /content/wyckoffer 2>/dev/null || echo "Repo already cloned."
+!git clone https://github.com/big73/wyckoffer.git /content/wyckoffer 2>/dev/null || echo "Repo already cloned."
 %cd /content/wyckoffer
 
 from ultralytics import YOLO

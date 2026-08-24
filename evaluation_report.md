@@ -62,26 +62,32 @@ The normalized 10×10 confusion matrix (9 pattern classes + 1 background class) 
 ## 4. Curated Qualitative Diagnostic Figures
 
 ### Figure 1: Ideal True Positive (Double Top)
+
 - **Observation**: Clean, isolated candlestick sequence with two distinct price peaks at equivalent resistance levels.
 - **Model Output**: Bounding box perfectly encompasses the full extent of the formation with `confidence = 0.92`.
 
 ### Figure 2: Multi-Pattern Complex Chart
+
 - **Observation**: A single daily chart exhibiting an early Ascending Triangle consolidation leading into an Inverse Head & Shoulders breakout.
 - **Model Output**: Concurrent detection of both formations without bounding box overlap interference.
 
 ### Figure 3: Rare Class Success (Triple Bottom)
+
 - **Observation**: High-noise chart featuring three distinct troughs touching the same horizontal support line.
 - **Model Output**: Correct identification as `triple_bottom` (`conf = 0.84`) rather than an early premature `double_bottom`.
 
 ### Figure 4: Inter-Class Confusion (Double Top vs Triple Top)
+
 - **Observation**: A formation where the middle peak is slightly lower, creating ambiguity between a double bounce and a third peak.
 - **Model Output**: Model outputs overlapping low-confidence boxes for both classes. Handled at inference via Non-Maximum Suppression (NMS IoU = 0.45).
 
 ### Figure 5: Background False Positive (Indicator & Wick Noise)
+
 - **Observation**: High-density volume histogram bars and dense moving average overlays intersecting candlestick wicks.
 - **Model Output**: Artifact bounding box falsely predicted as `symmetrical_triangle` (`conf = 0.28`). Filtered out when `conf_threshold >= 0.35`.
 
 ### Figure 6: Missed Pattern / False Negative (Compressed Volatility)
+
 - **Observation**: Highly compressed consolidation range spanning over 100 periods with very small price ranges.
 - **Model Output**: Bounding box confidence drops to `0.21`, falling below the default detection threshold (`conf = 0.25`).
 
@@ -92,17 +98,21 @@ The normalized 10×10 confusion matrix (9 pattern classes + 1 background class) 
 Deploying computer vision models in financial trading environments presents unique domain-specific challenges:
 
 ### 1. Timeframe Density & Candlestick Compression
+
 - **Problem**: 1-minute or 5-minute intraday charts pack hundreds of narrow candlesticks into the 640×640 receptive field. Small wicks and bodies blur together under bilinear interpolation during letterbox resizing.
 - **Remedy**: Multi-scale training, patching high-resolution charts, or cropping the active trading window.
 
 ### 2. Technical Indicator Clutter
+
 - **Problem**: Overlay indicators (Bollinger Bands, Ichimoku Clouds, EMA ribbons, Volume profiles) add heavy colored line geometry that disrupts raw price action trendlines.
 - **Remedy**: Training models exclusively on clean candlestick price charts or augmenting training data with synthetic random line overlays.
 
 ### 3. Truncated Edge Patterns (Right Margin Formation)
+
 - **Problem**: In live real-time trading, chart patterns form sequentially from left to right. The right shoulder of a Head & Shoulders or the second bottom of a Double Bottom is actively unconfirmed at the right edge of the chart.
 - **Remedy**: Training specialized models with temporal state mechanisms or establishing strict breakout confirmation heuristics before signaling pattern completion.
 
 ### 4. Logarithmic vs. Linear Price Scales
+
 - **Problem**: Over wide percentage movements (e.g. crypto or multi-year equities), linear price scales bend exponential trendlines into curves, whereas logarithmic scales straighten them into lines.
 - **Remedy**: Standardizing input chart generation to consistent scale representations (or including scale metadata in the dataset).

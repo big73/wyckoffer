@@ -107,18 +107,14 @@ L'application est conçue pour être déployée sur [Streamlit Community Cloud](
 
 ### Étape 1 : Déployer l'app Streamlit
 
-1. Push le repo sur GitHub :
-   ```bash
-   git remote add origin https://github.com/Wyckoffer/Wyckoffer.git
-   git push -u origin master
-   ```
+1. ✅ Push le repo sur GitHub (`big73/wyckoffer`) — **déjà fait !**
 2. Se connecter à [share.streamlit.io](https://share.streamlit.io) avec ton compte GitHub
-3. "New app" → Repo: `Wyckoffer/Wyckoffer` → Branch: `master` → Main file: `app.py`
+3. "New app" → Repo: `big73/wyckoffer` → Branch: `main` → Main file: `app.py`
 4. Dans "Advanced settings", spécifier `requirements-streamlit.txt` comme fichier de dépendances
 
 ### Étape 2 : Activer le Bridge Colab (GPU inference)
 
-1. Ouvrir [`04_colab_bridge_quickstart.ipynb`](https://colab.research.google.com/github/Wyckoffer/Wyckoffer/blob/master/04_colab_bridge_quickstart.ipynb) sur Google Colab
+1. Ouvrir [`04_colab_bridge_quickstart.ipynb`](https://colab.research.google.com/github/big73/wyckoffer/blob/main/04_colab_bridge_quickstart.ipynb) sur Google Colab
 2. Exécuter toutes les cellules (Runtime → Run all)
 3. Copier l'URL `https://xxx.trycloudflare.com` affichée
 4. Coller cette URL dans le champ "Colab Backend API URL" de la sidebar Streamlit
