@@ -29,42 +29,49 @@ canonical_classes:
 
 sources:
 
-  # ── Source 1 (stub — replace with real Roboflow project slug) ────────────
-  # Replace REPLACE_WITH_* values with actual workspace/project slugs.
-  - name: "chartpatterns-source-1"
+  # ── Source 1: ebtihel / chart-pattern ─────────────────────────────────────
+  # URL: https://universe.roboflow.com/ebtihel/chart-pattern
+  - name: "ebtihel-chart-pattern"
     roboflow:
-      workspace: "REPLACE_WITH_WORKSPACE_SLUG"
-      project:   "REPLACE_WITH_PROJECT_SLUG"
+      workspace: "ebtihel"
+      project:   "chart-pattern"
       version:   1
     label_map:
-      # Map every class name string this source uses → one canonical class above.
-      # The keys below are illustrative examples; update to match the source's
-      # actual data.yaml class names exactly (case-sensitive).
-      "head and shoulders":         "head_and_shoulders"
-      "inverse head and shoulders": "inverse_head_and_shoulders"
-      "double top":                 "double_top"
-      "double bottom":              "double_bottom"
-      "triple top":                 "triple_top"
-      "triple bottom":              "triple_bottom"
-      "ascending triangle":         "ascending_triangle"
-      "descending triangle":        "descending_triangle"
-      "symmetrical triangle":       "symmetrical_triangle"
+      "Head&Shoulders":             "head_and_shoulders"
+      "Inverse-Head&Shoulders":     "inverse_head_and_shoulders"
+      "Double-Top":                 "double_top"
+      "Double-Bottom":              "double_bottom"
+      "Triple-Top":                 "triple_top"
+      "Triple-Bottom":              "triple_bottom"
+      "Ascending-Triangle":         "ascending_triangle"
+      "Descending-Triangle":        "descending_triangle"
+      "Triangle":                   "symmetrical_triangle"
 
-  # ── Source 2 (stub — replace with real Roboflow project slug) ────────────
-  # A second source may use different label naming conventions.
-  - name: "chartpatterns-source-2"
+  # ── Source 2: christget / price-pattern-detection ─────────────────────────
+  # URL: https://universe.roboflow.com/christget/price-pattern-detection
+  - name: "christget-price-pattern"
     roboflow:
-      workspace: "REPLACE_WITH_WORKSPACE_SLUG"
-      project:   "REPLACE_WITH_PROJECT_SLUG"
+      workspace: "christget"
+      project:   "price-pattern-detection"
       version:   1
     label_map:
-      # Example: a dataset that uses abbreviated or title-cased labels.
-      "H&S Top":              "head_and_shoulders"
-      "H&S Bottom":           "inverse_head_and_shoulders"
-      "Double Top":           "double_top"
-      "Double Bottom":        "double_bottom"
-      "Triple Top":           "triple_top"
-      "Triple Bottom":        "triple_bottom"
-      "Ascending Triangle":   "ascending_triangle"
-      "Descending Triangle":  "descending_triangle"
-      "Symmetrical Triangle": "symmetrical_triangle"
+      "Head and Shoulder":          "head_and_shoulders"
+      "Inverse Head and Shoulder":  "inverse_head_and_shoulders"
+      "Double Top":                 "double_top"
+      "Double Bottom":              "double_bottom"
+      "Ascending Triangle":         "ascending_triangle"
+      "Descending Triangle":        "descending_triangle"
+
+  # ── Source 3: mod5gen20-keq7z / stock_project ─────────────────────────────
+  # URL: https://universe.roboflow.com/mod5gen20-keq7z/stock_project
+  - name: "mod5gen-stock-project"
+    roboflow:
+      workspace: "mod5gen20-keq7z"
+      project:   "stock_project"
+      version:   1
+    label_map:
+      "Head and shoulders top":     "head_and_shoulders"
+      "Head and shoulders bottom":  "inverse_head_and_shoulders"
+      "M_Head":                     "double_top"
+      "W_Bottom":                   "double_bottom"
+      "Triangle":                   "symmetrical_triangle"
