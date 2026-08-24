@@ -20,7 +20,7 @@ def create_dummy_image_bytes(format="JPEG", width=100, height=100, color=(255, 2
 @pytest.fixture
 def client(monkeypatch):
     """Fixture to provide a TestClient with a mocked YOLO model."""
-    from fastapi_backend import app, set_model_and_classes
+    from api.main import app, set_model_and_classes
 
     mock_model = MagicMock()
     # Mock YOLO prediction result

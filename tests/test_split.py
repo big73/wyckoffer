@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 import yaml
 
-from split_datasets import load_dataset_matrix, letterbox_image_and_boxes
+from data.split import load_dataset_matrix, letterbox_image_and_boxes
 
 def test_load_dataset_matrix():
     with tempfile.TemporaryDirectory() as tmpdir:

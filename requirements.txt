@@ -1,6 +1,0 @@
-# Lightweight frontend-only dependencies for Streamlit Community Cloud.
-# The YOLO model and heavy ML libraries run on Colab, not here.
-streamlit>=1.25.0
-requests>=2.28.0
-Pillow>=9.0.0
-pandas>=1.5.0

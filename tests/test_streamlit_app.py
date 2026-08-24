@@ -26,8 +26,8 @@ def test_offline_samples_exist():
 
 
 def test_app_helpers():
-    """Test utility functions in app.py."""
-    import app
+    """Test utility functions in front/app.py."""
+    from front import app
 
     assert len(app.CANONICAL_CLASSES) == 9
     assert len(app.CLASS_COLORS) == 9
@@ -43,7 +43,7 @@ def test_app_helpers():
 
 def test_call_health_check_success():
     """Test health check helper returns true when server is responsive."""
-    import app
+    from front import app
 
     mock_resp = MagicMock()
     mock_resp.status_code = 200
@@ -57,7 +57,7 @@ def test_call_health_check_success():
 
 def test_call_health_check_failure():
     """Test health check helper returns false when server is unreachable."""
-    import app
+    from front import app
     import requests
 
     with patch("requests.get", side_effect=requests.exceptions.ConnectionError("Connection refused")):

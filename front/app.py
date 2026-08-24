@@ -42,7 +42,7 @@ CLASS_COLORS: Dict[str, str] = {
     "symmetrical_triangle": "#9B59B6",
 }
 
-SAMPLES_DIR = Path(__file__).parent / "samples"
+SAMPLES_DIR = Path(__file__).parent.parent / "samples"
 DEFAULT_SAMPLES_FILE = SAMPLES_DIR / "precomputed_detections.json"
 
 

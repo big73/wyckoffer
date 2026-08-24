@@ -25,6 +25,10 @@ dependencies = [
     "ultralytics>=8.0.0",
 ]
 
+[project.scripts]
+merge-datasets = "data.merge:main"
+split-datasets = "data.split:main"
+
 [dependency-groups]
 dev = [
     "pytest>=7.0.0",

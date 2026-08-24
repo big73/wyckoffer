@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from merge_datasets import (
+from data.merge import (
     build_id_remap,
     build_label_map,
     load_source_config,

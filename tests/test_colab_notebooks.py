@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 import pytest
-from generate_colab_notebook import (
+from scripts.generate_colab_notebook import (
     generate_benchmark_notebook,
     generate_finetuning_notebook,
     generate_evaluation_notebook,
