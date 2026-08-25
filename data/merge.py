@@ -442,7 +442,11 @@ def main(argv: "list[str] | None" = None) -> None:  # noqa: D401
     for source in sources:
         name = source["name"]
         logger.info("── Downloading: %s", name)
-        source_root = _download_source(source, args.download_dir, api_key)
+        try:
+            source_root = _download_source(source, args.download_dir, api_key)
+        except Exception as e:
+            logger.error("Failed to download %s: %s", name, e)
+            continue
 
         # Parse the source's own data.yaml to resolve class index → class name
         source_data_yaml = source_root / "data.yaml"
