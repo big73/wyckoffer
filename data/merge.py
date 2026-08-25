@@ -133,11 +133,13 @@ def build_id_remap(
     remap: "dict[int, int]" = {}
     for idx, name in enumerate(source_classes):
         if name not in label_map:
-            raise KeyError(
-                f"Source class '{name}' (index {idx}) has no mapping in "
-                f"label_map. Add it to the label_map block for this source "
-                f"in dataset_config.yaml."
+            logger.warning(
+                "Source class '%s' (index %d) has no mapping in label_map. "
+                "Annotations for this class will be dropped.",
+                name,
+                idx,
             )
+            continue
         remap[idx] = label_map[name]
     return remap
 

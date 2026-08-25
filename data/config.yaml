@@ -37,8 +37,8 @@ sources:
       project:   "chart-pattern"
       version:   1
     label_map:
-      "Head&Shoulders":             "head_and_shoulders"
-      "Inverse-Head&Shoulders":     "inverse_head_and_shoulders"
+      "Head-Shoulders":             "head_and_shoulders"
+      "Inverse-Head-Shoulders":     "inverse_head_and_shoulders"
       "Double-Top":                 "double_top"
       "Double-Bottom":              "double_bottom"
       "Triple-Top":                 "triple_top"
