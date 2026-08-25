@@ -250,7 +250,7 @@ def process_dataset(
     total = 0
     dropped = 0
 
-    for split in ("train", "valid", "test"):
+    for split in ("train", "valid", "val", "test"):
         labels_dir = source_root / split / "labels"
         images_dir = source_root / split / "images"
         if not labels_dir.exists():
