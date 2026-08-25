@@ -139,8 +139,8 @@ print("Roboflow API key configured ✓")"""
         cells.append(
             create_code_cell(
                 f"""# Step 1: Download and merge datasets from Roboflow Universe
-!python merge_datasets.py \\
-    --config dataset_config.yaml \\
+!python data/merge.py \\
+    --config data/config.yaml \\
     --output /content/datasets/merged \\
     --download-dir /content/datasets/downloads \\
     --api-key $ROBOFLOW_API_KEY
@@ -152,7 +152,7 @@ print("\\n✅ Dataset merge complete. Checking output...")
         cells.append(
             create_code_cell(
                 f"""# Step 2: Create 70/20/10 multilabel stratified splits with 640×640 letterboxing
-!python split_datasets.py \\
+!python data/split.py \\
     --input /content/datasets/merged \\
     --output /content/datasets/split
 
@@ -430,7 +430,7 @@ print(f"Final Test Split Results - mAP@50: {test_metrics.box.map50:.4f}, mAP@50-
     cells.append(
         create_code_cell(
             """# Start FastAPI backend and Cloudflare tunnel
-from fastapi_backend import start_colab_server, start_cloudflared_tunnel
+from colab import start_colab_server, start_cloudflared_tunnel
 
 best_weights = '/content/drive/MyDrive/yolo_chartist/runs/yolo11s_chartist_final/weights/best.pt'
 server_thread = start_colab_server(port=8000, model_path=best_weights)
@@ -666,7 +666,7 @@ print(f"Model checkpoint directory: {{drive_path}}")"""
     )
     cells.append(
         create_code_cell(
-            f"""# Clone the project repo to access fastapi_backend.py
+            f"""# Clone the project repo to access api and colab modules
 !git clone https://github.com/big73/wyckoffer.git /content/wyckoffer 2>/dev/null || echo "Repo already cloned."
 %cd /content/wyckoffer
 
@@ -696,7 +696,8 @@ print(f"Model classes: {{model.names}}")"""
     )
     cells.append(
         create_code_cell(
-            """from fastapi_backend import start_colab_server, set_model_and_classes
+            """from api.main import set_model_and_classes
+from colab import start_colab_server
 
 # Inject the loaded model into the FastAPI app
 set_model_and_classes(model)
@@ -727,7 +728,7 @@ except Exception as e:
     )
     cells.append(
         create_code_cell(
-            """from fastapi_backend import start_cloudflared_tunnel
+            """from colab import start_cloudflared_tunnel
 
 public_url = start_cloudflared_tunnel(port=8000)
 
@@ -780,12 +781,13 @@ except KeyboardInterrupt:
 
 def main() -> None:
     """Entry point to generate all Colab notebook blueprints."""
-    generate_benchmark_notebook()
-    generate_finetuning_notebook()
-    generate_evaluation_notebook()
-    generate_bridge_notebook()
+    out_dir = Path("notebooks") if Path("notebooks").is_dir() else Path(".")
+    generate_benchmark_notebook(str(out_dir / "01_yolo_chartist_benchmark.ipynb"))
+    generate_finetuning_notebook(str(out_dir / "02_yolo_chartist_finetuning.ipynb"))
+    generate_evaluation_notebook(str(out_dir / "03_yolo_chartist_evaluation.ipynb"))
+    generate_bridge_notebook(str(out_dir / "04_colab_bridge_quickstart.ipynb"))
     print(
-        "Notebooks generated successfully:\n"
+        f"Notebooks generated successfully in '{out_dir}':\n"
         "- '01_yolo_chartist_benchmark.ipynb'\n"
         "- '02_yolo_chartist_finetuning.ipynb'\n"
         "- '03_yolo_chartist_evaluation.ipynb'\n"
@@ -795,3 +797,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

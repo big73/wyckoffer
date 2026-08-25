@@ -7,33 +7,33 @@ from scripts.generate_colab_notebook import (
     generate_benchmark_notebook,
     generate_finetuning_notebook,
     generate_evaluation_notebook,
+    generate_bridge_notebook,
     main,
 )
 
 
 def test_notebooks_generation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """Test that main() generates all three valid JSON notebooks."""
+    """Test that main() generates all four valid JSON notebooks."""
     monkeypatch.chdir(tmp_path)
     main()
 
     bench_file = tmp_path / "01_yolo_chartist_benchmark.ipynb"
     fine_file = tmp_path / "02_yolo_chartist_finetuning.ipynb"
     eval_file = tmp_path / "03_yolo_chartist_evaluation.ipynb"
+    bridge_file = tmp_path / "04_colab_bridge_quickstart.ipynb"
 
     assert bench_file.exists(), "Benchmark notebook was not created"
     assert fine_file.exists(), "Fine-tuning notebook was not created"
     assert eval_file.exists(), "Evaluation notebook was not created"
+    assert bridge_file.exists(), "Bridge quickstart notebook was not created"
 
-    bench_data = json.loads(bench_file.read_text(encoding="utf-8"))
-    fine_data = json.loads(fine_file.read_text(encoding="utf-8"))
-    eval_data = json.loads(eval_file.read_text(encoding="utf-8"))
+    for file_path in [bench_file, fine_file, eval_file, bridge_file]:
+        raw_text = file_path.read_text(encoding="utf-8")
+        assert "fastapi_backend" not in raw_text, f"{file_path.name} contains deprecated fastapi_backend reference"
+        nb_data = json.loads(raw_text)
+        assert nb_data.get("nbformat") == 4
+        assert len(nb_data["cells"]) > 0
 
-    assert bench_data.get("nbformat") == 4
-    assert fine_data.get("nbformat") == 4
-    assert eval_data.get("nbformat") == 4
-    assert len(bench_data["cells"]) > 0
-    assert len(fine_data["cells"]) > 0
-    assert len(eval_data["cells"]) > 0
 
 
 def test_benchmark_notebook_spec_compliance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
