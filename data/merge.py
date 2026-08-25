@@ -250,12 +250,20 @@ def process_dataset(
     total = 0
     dropped = 0
 
-    for split in ("train", "valid", "val", "test"):
-        labels_dir = source_root / split / "labels"
-        images_dir = source_root / split / "images"
+    # Check common splits, plus "" for unsplit datasets (just images/ and labels/ at root)
+    for split in ("train", "valid", "val", "test", ""):
+        if split:
+            labels_dir = source_root / split / "labels"
+            images_dir = source_root / split / "images"
+        else:
+            labels_dir = source_root / "labels"
+            images_dir = source_root / "images"
+            
         if not labels_dir.exists():
             continue
 
+        logger.info("  Processing %s split...", split or "unsplit")
+        
         for label_file in sorted(labels_dir.glob("*.txt")):
             out_label_path = output_dir / "labels" / f"{source_name}_{label_file.name}"
 
@@ -438,7 +446,7 @@ def main(argv: "list[str] | None" = None) -> None:  # noqa: D401
         source_data_yaml = source_root / "data.yaml"
         if not source_data_yaml.exists():
             # Sometimes Roboflow extracts into a nested project folder
-            yaml_files = list(source_root.glob("*/data.yaml"))
+            yaml_files = list(source_root.rglob("data.yaml"))
             if yaml_files:
                 source_root = yaml_files[0].parent
                 source_data_yaml = yaml_files[0]
