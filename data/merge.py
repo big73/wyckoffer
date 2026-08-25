@@ -436,9 +436,26 @@ def main(argv: "list[str] | None" = None) -> None:  # noqa: D401
 
         # Parse the source's own data.yaml to resolve class index → class name
         source_data_yaml = source_root / "data.yaml"
+        if not source_data_yaml.exists():
+            # Sometimes Roboflow extracts into a nested project folder
+            yaml_files = list(source_root.glob("*/data.yaml"))
+            if yaml_files:
+                source_root = yaml_files[0].parent
+                source_data_yaml = yaml_files[0]
+            else:
+                logger.error("Missing data.yaml in %s", source_root)
+                continue
+
         with open(source_data_yaml, encoding="utf-8") as fh:
             source_data = yaml.safe_load(fh)
-        source_classes: "list[str]" = source_data.get("names", [])
+        
+        raw_names = source_data.get("names", [])
+        if isinstance(raw_names, dict):
+            # YOLOv8 often uses {0: 'name1', 1: 'name2'}
+            source_classes = [raw_names[i] for i in range(len(raw_names))]
+        else:
+            source_classes = raw_names
+            
         logger.info("  Source classes: %s", source_classes)
 
         label_map = build_label_map(source["label_map"], canonical_classes)
