@@ -333,8 +333,8 @@ def _download_source(source: dict, download_dir: Path, api_key: str) -> Path:
     version = project.version(int(rf_cfg["version"]))
 
     dest = download_dir / source["name"]
-    dest.mkdir(parents=True, exist_ok=True)
-    dataset = version.download("yolov8", location=str(dest))
+    # We pass overwrite=True because otherwise Roboflow SDK sees an empty directory and skips the download!
+    dataset = version.download("yolov8", location=str(dest), overwrite=True)
     return Path(dataset.location)
 
 
