@@ -253,7 +253,7 @@ from ultralytics import YOLO
 
 models_to_benchmark = [
     'yolov8n.pt', 'yolov8s.pt',
-    'yolov9n.pt', 'yolov9s.pt',
+    'yolov9t.pt', 'yolov9s.pt',
     'yolov10n.pt', 'yolov10s.pt',
     'yolo11n.pt', 'yolo11s.pt', 'yolo11m.pt',
     'yolo12n.pt', 'yolo12s.pt'
