@@ -139,7 +139,7 @@ print("Roboflow API key configured ✓")"""
         cells.append(
             create_code_cell(
                 f"""# Step 1: Download and merge datasets from Roboflow Universe
-!python data/merge.py \\
+!set -e; python data/merge.py \\
     --config data/config.yaml \\
     --output /content/datasets/merged \\
     --download-dir /content/datasets/downloads \\
@@ -152,7 +152,7 @@ print("\\n✅ Dataset merge complete. Checking output...")
         cells.append(
             create_code_cell(
                 f"""# Step 2: Create 70/20/10 multilabel stratified splits with 640×640 letterboxing
-!python data/split.py \\
+!set -e; python data/split.py \\
     --input /content/datasets/merged \\
     --output /content/datasets/split
 
