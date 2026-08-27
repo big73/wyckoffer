@@ -80,14 +80,14 @@ def get_setup_cells(include_dataset_prep: bool = True) -> List[Dict[str, Any]]:
     )
     cells.append(
         create_code_cell(
-            f"""from google.colab import drive
-import os
+            f"""import os
+try:
+    from google.colab import drive
+    drive.mount('/content/drive')
+    drive_path = '{DEFAULT_DRIVE_PATH}'
+except (ImportError, Exception):
+    drive_path = './runs'
 
-# Mount Google Drive
-drive.mount('/content/drive')
-
-# Create persistent working directory on Drive
-drive_path = '{DEFAULT_DRIVE_PATH}'
 os.makedirs(drive_path, exist_ok=True)
 print(f"Persistent working directory: {{drive_path}}")"""
         )
@@ -96,12 +96,11 @@ print(f"Persistent working directory: {{drive_path}}")"""
 
     cells.append(
         create_markdown_cell(
-            "## 2. Dataset Preparation (directly on Colab)\n"
+            "## 2. Dataset Preparation\n"
             "Clone the project repository, download datasets from Roboflow Universe, "
-            "remap labels to the 9 canonical classes, and create the 70/20/10 stratified splits — "
-            "all executed within the Colab runtime.\n\n"
+            "remap labels to the 9 canonical classes, and create the 70/20/10 stratified splits.\n\n"
             "> **Note:** You need a free [Roboflow](https://roboflow.com) API key. "
-            "Set it in the cell below or via Colab Secrets."
+            "Set it in the environment variable `ROBOFLOW_API_KEY`, via Secrets, or paste it in the cell below."
         )
     )
 
@@ -109,20 +108,24 @@ print(f"Persistent working directory: {{drive_path}}")"""
         cells.append(
             create_code_cell(
                 """import os
-from google.colab import userdata
 
-# Set your Roboflow API key (Colab Secrets or manual entry)
-try:
-    ROBOFLOW_API_KEY = userdata.get('ROBOFLOW_API_KEY')
-    print("Roboflow API key loaded from Colab Secrets.")
-except (userdata.SecretNotFoundError, userdata.NotebookAccessError):
-    ROBOFLOW_API_KEY = ""  # ← Paste your key here if not using Colab Secrets
+ROBOFLOW_API_KEY = os.getenv('ROBOFLOW_API_KEY', '')
+if not ROBOFLOW_API_KEY:
+    try:
+        from google.colab import userdata
+        ROBOFLOW_API_KEY = userdata.get('ROBOFLOW_API_KEY')
+    except (ImportError, Exception):
+        pass
+
+if not ROBOFLOW_API_KEY:
+    ROBOFLOW_API_KEY = ""  # ← Paste your key here if not using env vars or secrets
 
 if not ROBOFLOW_API_KEY:
     raise ValueError(
         "Please set your Roboflow API key:\\n"
-        "  Option A: Colab Secrets → Key: ROBOFLOW_API_KEY\\n"
-        "  Option B: Paste it directly in this cell"
+        "  Option A: Environment variable ROBOFLOW_API_KEY\\n"
+        "  Option B: Colab/Lightning Secrets → Key: ROBOFLOW_API_KEY\\n"
+        "  Option C: Paste it directly in this cell"
     )
 
 os.environ['ROBOFLOW_API_KEY'] = ROBOFLOW_API_KEY
@@ -642,12 +645,14 @@ def generate_bridge_notebook(output_path: str = "04_colab_bridge_quickstart.ipyn
     )
     cells.append(
         create_code_cell(
-            f"""from google.colab import drive
-import os
+            f"""import os
+try:
+    from google.colab import drive
+    drive.mount('/content/drive')
+    drive_path = '{DEFAULT_DRIVE_PATH}'
+except (ImportError, Exception):
+    drive_path = './runs'
 
-drive.mount('/content/drive')
-
-drive_path = '{DEFAULT_DRIVE_PATH}'
 print(f"Model checkpoint directory: {{drive_path}}")"""
         )
     )

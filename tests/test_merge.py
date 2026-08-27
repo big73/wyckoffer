@@ -91,11 +91,11 @@ class TestBuildIdRemap:
         result = build_id_remap(source_classes, label_map)
         assert result[0] == 6
 
-    def test_unmapped_source_class_raises_key_error(self):
+    def test_unmapped_source_class_omitted(self):
         source_classes = ["unknown pattern"]
         label_map = {}  # nothing mapped
-        with pytest.raises(KeyError, match="unknown pattern"):
-            build_id_remap(source_classes, label_map)
+        result = build_id_remap(source_classes, label_map)
+        assert result == {}  # unmapped class omitted
 
 
 # ---------------------------------------------------------------------------
